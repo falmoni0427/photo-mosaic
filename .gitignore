@@ -1,0 +1,27 @@
+node_modules/
+.DS_Store
+.superpowers/
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.png
+*.PNG
+*.heic
+*.HEIC
+*.heif
+*.HEIF
+*.webp
+*.gif
+*.avif
+*.mov
+*.MOV
+*.mp4
+*.MP4
+# 顔検出の試作（公開物ではない。出荷コードはこれに依存しない）
+dev/spike-face*/
+# はじめの画面のイラスト（生成画像で実在の人物を含まない）だけは例外として入れる
+!img/hero.jpg
+# はじめの画面のパネルの絵（同じく生成画像。Task 10）
+!img/panel-auto.webp
+!img/panel-manual.webp

@@ -1,0 +1,385 @@
+/* 承認済みデザイン案（docs/design/*.dc.html）の値 */
+:root {
+  --bg: #0B0E13;
+  --stage-bg: #070A0E;
+  --surface: #161B23;
+  --surface-active: #2A3240;
+  --sheet: #11151C;
+  --backdrop: rgba(5, 7, 10, 0.72);
+  --border: #2A303B;
+  --handle: #2F3642;
+
+  --text: #F2F4F8;
+  --text-sub: #C9D0DC;
+  --text-muted: #AEB6C4;
+  --text-faint: #8C95A5;
+  --text-body: #D5DBE5;
+
+  --accent: #8FA8FF;
+  --on-accent: #0B0E13;
+  --hide: #FF8A65;
+  --hide-soft: #FFB199;
+  --keep: #6BE3B0;
+  --keep-soft: #7FE3B3;
+  --exclude: #8FD3FF;
+  --chip-bg: rgba(11, 14, 19, 0.72);
+  --toast-bg: rgba(22, 27, 35, 0.94);
+
+  --r-card: 22px;
+  --r-primary: 18px;
+  --r-tool: 16px;
+  --r-secondary: 14px;
+  --r-mode: 12px;
+  --r-face: 20px;
+  --r-sheet: 28px;
+
+  --h-primary: 60px;
+  --h-tool: 56px;
+  --h-secondary: 44px;
+  --h-icon: 44px;
+
+  --font: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --fade: 180ms;
+}
+
+* { box-sizing: border-box; }
+/* ページ全体はスクロールさせない（LINE などアプリの中のブラウザでも。2026-12-10）。中でスクロールする所（はじめの画面）は
+   その中だけで動く。body は iOS の WebView でも動かないように固定する */
+html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; overscroll-behavior: none; }
+body {
+  position: fixed;
+  inset: 0;
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; }
+button:disabled { cursor: default; opacity: 0.4; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
+.grow { flex-grow: 1; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  /* 見えている高さ（js/inapp.js が visualViewport から入れる）。アプリの中のブラウザでは 100dvh が見えている所より高いことがある */
+  height: var(--app-h, 100dvh);
+  /* ページは動かないので、収まらないほど短いとき（横向きなど）は画面の中でスクロールする。収まれば何もしない */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: fade-in var(--fade) ease-out;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .screen, .dialog-backdrop, .toast { animation: none !important; } }
+
+/* ---- ボタン ---- */
+.btn-primary {
+  height: var(--h-primary);
+  border: 0;
+  border-radius: var(--r-primary);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.icon-btn {
+  width: var(--h-icon);
+  height: var(--h-icon);
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.icon-btn:disabled { opacity: 0.3; }
+
+/* ---- はじめの画面 ---- */
+.start {
+  padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+  gap: 24px;
+  max-width: 520px;
+  margin: 0 auto;
+  overflow-y: auto;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 11px; background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-name { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+.hero {
+  position: relative;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  height: clamp(120px, 24dvh, 200px);
+  flex-shrink: 0;
+  background: #24332C;
+}
+.hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.start-copy { display: flex; flex-direction: column; gap: 10px; }
+.start-copy h1 { margin: 0; font-size: 28px; line-height: 1.32; font-weight: 900; letter-spacing: 0.01em; }
+.start-copy p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.start-actions { display: flex; flex-direction: column; gap: 14px; }
+/* ぼかし方のパネル 2 枚（設計メモに書いたデザイン案の Main。同じ見た目。「おすすめ」は付けない） */
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.panel-btn {
+  height: 206px; border: 1.5px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text);
+  padding: 0; display: block; min-width: 0; position: relative;
+}
+/* iPhone の Safari は button の中身を上下中央に寄せ、中の flex も伸ばさない。
+   そこで中の箱をボタンいっぱいに重ね（absolute）、その中で絵を上、文字を残りの高さの上下中央に置く */
+.panel-inner {
+  position: absolute; inset: 0; padding: 14px 12px 10px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.panel-btn img { display: block; flex: none; width: 132px; height: 104px; max-width: 100%; object-fit: cover; border-radius: 12px; }
+/* 押した手ごたえ: 指が触れている間だけ少し縮めて明るくする（どのボタンも同じ） */
+button { -webkit-tap-highlight-color: transparent; transition: transform 0.08s ease, filter 0.08s ease, background-color 0.08s ease; }
+button:not(:disabled):active { transform: scale(0.97); filter: brightness(1.18); }
+.panel-btn:active { border-color: var(--accent); }
+/* 選んでいる方のパネル: ふちを強調色で太く */
+.panel-btn[aria-pressed="true"] { border: 2.5px solid var(--accent); }
+/* 文字の場所は 2 枚とも同じ高さにし、1 行の文字もその中で上下の中央に置く（2 行の左と高さがそろう） */
+.panel-label {
+  flex: 1 1 auto; align-self: stretch; margin-top: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; line-height: 1.45; font-weight: 700; text-align: center;
+}
+.start-error { margin: 0; font-size: 14px; line-height: 1.6; color: var(--hide-soft); text-align: center; }
+.start-loading {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px; border-radius: var(--r-primary); background: var(--surface);
+}
+.start-loading p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-body); }
+.spinner {
+  width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%;
+  border: 3px solid rgba(143, 168, 255, 0.25); border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+  will-change: transform;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- 上部のバー（設定・編集） ---- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(10px + var(--safe-top)) 16px 12px;
+  flex-shrink: 0;
+}
+.topbar-title { font-size: 15px; font-weight: 700; }
+.topbar-spacer { width: var(--h-icon); }
+
+/* ---- 写真の面 ---- */
+.stage-wrap { position: relative; flex: 1 1 auto; min-height: 200px; display: flex; }
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 200px;
+  background: var(--stage-bg);
+  overflow: hidden;
+  touch-action: none;
+}
+.stage-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+.stage-busy {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(7, 10, 14, 0.6); font-size: 14px; color: var(--text-body);
+}
+/* お知らせ（編集画面・チームの色の画面で同じ見た目）。写真の上には重ねず、写真の下の案内の場所（.note-area）で
+   案内と同じ場所に重ね、出ている間は案内を隠す（Task 8b） */
+.note-area { display: grid; }
+.note-area > * { grid-area: 1 / 1; }
+.toast {
+  display: flex; align-items: center; gap: 10px; align-self: start;
+  padding: 10px 10px 10px 14px; min-height: 44px;
+  border-radius: 14px; background: var(--toast-bg); border: 1px solid var(--border);
+  animation: fade-in var(--fade) ease-out;
+}
+.toast-icon { display: flex; flex-shrink: 0; }
+.toast-text { flex-grow: 1; font-size: 13px; line-height: 1.5; color: var(--text-body); }
+.toast-action {
+  flex-shrink: 0; height: 44px; padding: 0 14px; border: 0; border-radius: 12px;
+  background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700;
+}
+
+/* ---- チームの色の設定 ---- */
+.setup .stage { flex: 1 1 auto; }
+.setup-panel {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  flex-shrink: 0;
+}
+.setup-panel h1 { margin: 0; font-size: 22px; line-height: 1.45; font-weight: 900; }
+.setup-lead { font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.setup-lead p { margin: 0; }
+/* 人数（「12人」）。お知らせ（2 行まで）が出ても高さが変わらず、写真が動かないように場所を空けておく */
+.setup-status { margin: 0; font-size: 16px; line-height: 1.6; font-weight: 700; color: var(--keep); }
+.setup-panel .note-area { min-height: 62px; }
+
+/* ---- 編集画面（docs/design/Editor.dc.html, EditorRange.dc.html） ---- */
+.editor-panel {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 16px calc(16px + var(--safe-bottom));
+  flex-shrink: 0;
+}
+/* 写真のすぐ下の 1 段（設計メモの「編集画面の並び」。デザイン案 Editor・EditorSelected）: 横いっぱい。ふだんの切り替えと注視の
+   ◀▶ を同じ場所に重ね（.note-area）、見えないものは visibility で隠す */
+/* ふだんの 1 本指の切り替え（Task 12）: ［✋ 写真を動かす］［▢ 囲んでモザイクを足す］。選んでいる方を強調色に。押せる範囲は 44pt */
+.mode-seg {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; height: 48px;
+  box-sizing: border-box; padding: 2px; border-radius: var(--r-secondary); background: var(--surface);
+}
+.mode-btn {
+  height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--text-sub);
+  display: flex; align-items: center; justify-content: center;
+}
+.mode-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+/* 注視の［◀］「モザイク N / M」［▶］ */
+.focus-nav {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 4px; height: 48px;
+  box-sizing: border-box; padding: 2px; border-radius: var(--r-secondary); background: var(--surface);
+}
+.focus-step {
+  height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--text);
+  display: flex; align-items: center; justify-content: center;
+}
+.focus-count { text-align: center; font-size: 15px; font-weight: 700; }
+/* その下の案内 2 行とお知らせを同じ場所に重ね（.note-area）、見えないものは visibility で隠す
+   （入れ替えても写真の面の高さが変わらず、写真が動かないように） */
+.help { display: flex; flex-direction: column; gap: 8px; }
+/* ボタン付きのお知らせ（ボタンの高さ 44 ＋ 余白）が出ても案内の場所の高さが変わらず、写真が動かないように */
+.help-area { min-height: 66px; }
+.help-row { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.5; color: var(--text-body); }
+.help-row svg { flex-shrink: 0; }
+/* 文字つきの横いっぱいのボタン: ふだんの［＋ モザイクを足す］と注視の［モザイクを消す］（同じ場所・同じ形。写真の上には × を
+   出さない。警告の色は確認の［消す］にだけ使うので、ここはふつうのボタンの色） */
+.wide-btn {
+  height: 52px; width: 100%; border: 0; border-radius: var(--r-secondary);
+  background: var(--surface); color: var(--text); font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.wide-btn svg { flex-shrink: 0; }
+/* いちばん下（設計メモの「いちばん下の列は、ふだんと注視で位置と大きさをそろえる」）: ふだん［取り消し］［元の写真］［保存］、
+   注視［取り消し］［仕上がり｜元の写真］［閉じる］。列の幅はどちらも同じ（真ん中の枠は少し広く、注視で 2 つに分ける） */
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
+.foot-mid {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px;
+  border-radius: var(--r-tool); overflow: hidden; min-width: 0;
+}
+.foot-mid .foot-btn { border-radius: 0; }
+/* 押している間の内側の線（aria-pressed）が枠の角丸で欠けないように、外側の角だけ枠と同じ丸みにする。
+   ふだんは［元の写真］だけなので四隅、注視は［仕上がり］の左側・［元の写真］の右側 */
+.foot:not(.is-focus) .foot-mid .foot-btn { border-radius: var(--r-tool); }
+.foot.is-focus .foot-mid .foot-btn:first-child { border-radius: var(--r-tool) 0 0 var(--r-tool); }
+.foot.is-focus .foot-mid .foot-btn:last-child { border-radius: 0 var(--r-tool) var(--r-tool) 0; }
+.foot.is-focus .foot-mid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.foot.is-focus .foot-mid .foot-btn { padding: 0 2px; }
+.foot.is-focus .foot-mid svg { display: none; }
+.foot-end { min-width: 0; }
+.foot-end > .foot-btn { width: 100%; }
+.foot-btn {
+  height: var(--h-tool); border: 0; border-radius: var(--r-tool);
+  background: var(--surface); color: var(--text);
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 0; padding: 0 8px; white-space: nowrap;
+}
+.foot-btn svg { flex-shrink: 0; }
+.foot-btn[aria-pressed="true"] { background: var(--surface-active); box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+.foot-save { background: var(--accent); color: var(--on-accent); font-size: 17px; }
+/* ［元の写真］は押している間だけ働く。長押しで文字の選択・吹き出し・スクロールが起きないように */
+.foot-hold { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.is-invisible { visibility: hidden; }
+
+/* ---- アプリ内の確認（ぼかしの四角を消す・ぼかしの無い保存・はじめの画面に戻る） ---- */
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 20; background: var(--backdrop);
+  /* 画面と同じく見えている高さに収める（下に出す確認がアプリの中のブラウザの下の列に隠れないように） */
+  bottom: auto; height: var(--app-h, 100%);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  animation: fade-in var(--fade) ease-out;
+}
+/* ぼかしを消す確認: 写真は少しだけ暗くし（fix round 2 でもう一段暗く）、確認は画面の下（写真の下の案内とボタンの上）に
+   出す。どの四角を消すのか（選んでいる白い枠）が写真の上で見えたままになるように */
+.dialog-backdrop-light {
+  background: rgba(5, 7, 10, 0.45); align-items: flex-end;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+}
+/* 下の案内とボタンの高さ（iPhone SE で約 146px）に収まるように詰める */
+.dialog-backdrop-light .dialog { padding: 14px 14px 12px; gap: 10px; }
+.dialog-backdrop-light .dialog-text { font-size: 15px; line-height: 1.5; }
+.dialog-backdrop-light .dialog-btn { height: 44px; }
+.dialog {
+  width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-card); padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.dialog-text { margin: 0; font-size: 16px; line-height: 1.6; font-weight: 700; text-align: center; }
+.dialog-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dialog-btn {
+  height: 48px; border: 0; border-radius: var(--r-secondary); background: #232A35; color: var(--text);
+  font-size: 15px; font-weight: 700;
+}
+.dialog-btn-danger { background: var(--hide); color: var(--on-accent); }
+.dialog-btn-primary { background: var(--accent); color: var(--on-accent); }
+
+/* 縦の短い画面では文字の周りを詰めて、写真を大きく出す */
+@media (max-height: 760px) {
+  .setup-panel { gap: 10px; padding-top: 14px; }
+  .setup-panel h1 { font-size: 20px; line-height: 1.4; }
+  .setup-lead { font-size: 13px; line-height: 1.6; }
+  .editor-panel { gap: 8px; padding-top: 10px; }
+}
+/* さらに短い画面（iPhone の Safari でツールバーが出ているときなど）でも、ボタンまで 1 画面に収める */
+@media (max-height: 700px) {
+  .foot-btn { height: 50px; }
+  .wide-btn { height: 48px; }
+  .editor-panel { padding-bottom: calc(12px + var(--safe-bottom)); }
+  /* はじめの画面: パネルの絵と余白を小さくして、2 枚のパネルまで 1 画面に収める */
+  .start { gap: 16px; }
+  .panel-btn { height: 168px; }
+  .panel-inner { padding: 10px 10px 6px; }
+  .panel-label { margin-top: 8px; }
+  .panel-btn img { width: 110px; height: 87px; }
+  /* ［写真を選ぶ］を足した分、写真の絵を少し低くして 1 画面に収める（文字とボタンの高さは変えない） */
+  .hero { height: clamp(96px, 19dvh, 200px); }
+  /* 案内の 3 行（iPhone SE など）: 文字と行の間を少し小さくして、写真を大きく残す（下のボタンとも重ねない） */
+  .help { gap: 4px; }
+  .help-row { font-size: 12px; gap: 8px; line-height: 1.4; }
+  .help-row svg { width: 18px; height: 18px; }
+  .toast-text { font-size: 12px; line-height: 1.4; }
+}
+
+/* iPhone SE（初代）くらいの高さでも、はじめの画面のパネルまでスクロールせずに見えるように */
+@media (max-height: 600px) {
+  .start { padding-top: calc(16px + var(--safe-top)); padding-bottom: calc(16px + var(--safe-bottom)); gap: 12px; }
+  .hero { height: 72px; }
+  .start-copy h1 { font-size: 24px; }
+  .start-actions { gap: 10px; }
+  .panel-btn { height: 140px; }
+  .panel-btn img { width: 84px; height: 66px; }
+}
+
+/* 横幅の広い画面（PC）では中央に寄せる */
+@media (min-width: 700px) {
+  .setup, .editor { max-width: 720px; margin: 0 auto; }
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>人物検出の評価（開発用）</title>
+<link rel="icon" href="data:,">
+<!-- 外部への通信（MediaPipe の利用ログなど）をブラウザ側でも止める。読み込むのは同じオリジンのファイルだけ -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'">
+<style>
+  body { font: 14px/1.5 sans-serif; margin: 12px; background: #222; color: #eee; }
+  figure { margin: 0 0 24px; }
+  canvas { max-width: 100%; height: auto; display: block; }
+  #log { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<!-- 写真は tools/serve.mjs が /samples/ に割り当てたリポジトリ外のフォルダから読む。このページに写真は含めない。
+     使い方: /dev/eval.html?imgs=<写真名>,<写真名>（&cpu=1・&scale=倍率）で写真の人物検出まで行い、教え方の評価は
+     tools/eval.mjs が window.__runEval(…) を呼んで行う（中身は dev/evalcore.js）。
+     凡例: 赤（#ff2a2a）= ぼかす、明るい色（#22ff44）= ぼかさない、太線 = 教えた子、細線 = 小さい人物 -->
+<div id="log">読み込み中…</div>
+<div id="out"></div>
+<script type="module" src="./eval.js"></script>
+</body>
+</html>
